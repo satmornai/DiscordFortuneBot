@@ -50,7 +50,7 @@ async def setup_hook():
 
     # Then clear old global commands
     bot.tree.clear_commands(guild=None)
-
+    
     await bot.tree.sync()
 
     print("Old global commands cleared!")
@@ -213,6 +213,59 @@ async def fortune(interaction: discord.Interaction):
     await interaction.response.send_message(
         embed=embed
     )
+
+    
+@bot.tree.command(
+    name="shuffle",
+    description="將你提供的選項隨機排列"
+)
+async def shuffle_options(
+    interaction: discord.Interaction,
+    options: str
+):
+    # 支援中文逗號、頓號及英文逗號
+    normalized = options.replace("，", ",").replace("、", ",")
+
+    # 分割選項並清除前後空白
+    items = [
+        item.strip()
+        for item in normalized.split(",")
+        if item.strip()
+    ]
+
+    # 檢查選項數量
+    if len(items) < 2:
+        await interaction.response.send_message(
+            "請至少提供 2 個選項！",
+            ephemeral=True
+        )
+        return
+
+    if len(items) > 20:
+        await interaction.response.send_message(
+            "最多只能提供 20 個選項！",
+            ephemeral=True
+        )
+        return
+
+    # 隨機排列
+    random.shuffle(items)
+
+    # 建立回覆內容
+    result = "\n".join(
+        f"**{index + 1}.** {item}"
+        for index, item in enumerate(items)
+    )
+
+    embed = discord.Embed(
+        title="🎲 Fortune Oracle｜隨機排序",
+        description=result,
+        color=discord.Color.gold()
+    )
+
+    embed.set_footer(text="Fortune Oracle")
+
+    await interaction.response.send_message(embed=embed)
 
 
 
