@@ -338,9 +338,9 @@ async def luck_draw(
     ]
 
     # 檢查選項數量
-    if len(items) < 2:
+    if len(items) < 1:
         await interaction.response.send_message(
-            "請至少提供 2 個選項！",
+            "請至少提供 1 個選項！",
             ephemeral=True
         )
         return
