@@ -267,6 +267,126 @@ async def shuffle_options(
 
     await interaction.response.send_message(embed=embed)
 
+    
+@bot.tree.command(
+    name="pick",
+    description="從你提供的選項中隨機抽出一個"
+)
+async def pick_option(
+    interaction: discord.Interaction,
+    options: str
+):
+    # 支援中文逗號、頓號及英文逗號
+    normalized = options.replace("，", ",").replace("、", ",")
+
+    # 分割選項並清除前後空白
+    items = [
+        item.strip()
+        for item in normalized.split(",")
+        if item.strip()
+    ]
+
+    # 檢查選項數量
+    if len(items) < 2:
+        await interaction.response.send_message(
+            "請至少提供 2 個選項！",
+            ephemeral=True
+        )
+        return
+
+    if len(items) > 20:
+        await interaction.response.send_message(
+            "最多只能提供 20 個選項！",
+            ephemeral=True
+        )
+        return
+
+    # 隨機抽出一個選項
+    result = random.choice(items)
+
+    # 建立回覆
+    embed = discord.Embed(
+        title="🎲 Fortune Oracle｜命運選擇",
+        description=f"抽選結果：\n\n# {result}",
+        color=discord.Color.gold()
+    )
+
+    embed.set_footer(
+        text=f"本次從 {len(items)} 個選項中隨機抽出 1 個"
+    )
+
+    await interaction.response.send_message(embed=embed)
+
+
+    
+@bot.tree.command(
+    name="luckdraw",
+    description="為每個選項隨機抽取一種八級吉凶運勢"
+)
+async def luck_draw(
+    interaction: discord.Interaction,
+    options: str
+):
+    # 支援中文逗號、頓號及英文逗號
+    normalized = options.replace("，", ",").replace("、", ",")
+
+    # 分割選項並清除前後空白
+    items = [
+        item.strip()
+        for item in normalized.split(",")
+        if item.strip()
+    ]
+
+    # 檢查選項數量
+    if len(items) < 2:
+        await interaction.response.send_message(
+            "請至少提供 2 個選項！",
+            ephemeral=True
+        )
+        return
+
+    if len(items) > 20:
+        await interaction.response.send_message(
+            "最多只能提供 20 個選項！",
+            ephemeral=True
+        )
+        return
+
+    # 八級運勢
+    fortune_levels = [
+        "大吉",
+        "中吉",
+        "小吉",
+        "吉",
+        "末吉",
+        "平",
+        "小凶",
+        "大凶"
+    ]
+
+    # 為每個選項獨立隨機抽取運勢
+    results = [
+        (item, random.choice(fortune_levels))
+        for item in items
+    ]
+
+    # 建立結果文字
+    result_text = "\n".join(
+        f"**{item}**　→　{fortune}"
+        for item, fortune in results
+    )
+
+    embed = discord.Embed(
+        title="✨ Fortune Oracle｜吉凶占卜",
+        description=result_text,
+        color=discord.Color.gold()
+    )
+
+    embed.set_footer(
+        text=f"共抽取 {len(items)} 個選項｜八級運勢各有 12.5% 機率"
+    )
+
+    await interaction.response.send_message(embed=embed)
 
 
 # Read Discord token
