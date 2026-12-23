@@ -352,7 +352,7 @@ async def luck_draw(
         )
         return
 
-    # 八級運勢
+    # 八級普通運勢
     fortune_levels = [
         "大吉",
         "中吉",
@@ -364,11 +364,34 @@ async def luck_draw(
         "大凶"
     ]
 
-    # 為每個選項獨立隨機抽取運勢
+    # 三種特殊運勢
+    special_levels = [
+        "不要知道比較好",
+        "這我一定吉",
+        "凶到愛因斯坦覺得沒救"
+    ]
+
+    # 建立加權抽籤池
+    # 特殊結果各 1%
+    # 普通結果各 12.125%
+    weighted_levels = (
+        [(level, 1) for level in special_levels]
+        + [(level, 12.125) for level in fortune_levels]
+    )
+
+    # 為每個選項獨立抽取結果
     results = [
-        (item, random.choice(fortune_levels))
+        (
+            item,
+            random.choices(
+                [level for level, weight in weighted_levels],
+                weights=[weight for level, weight in weighted_levels],
+                k=1
+            )[0]
+        )
         for item in items
     ]
+
 
     # 建立結果文字
     result_text = "\n".join(
@@ -383,7 +406,7 @@ async def luck_draw(
     )
 
     embed.set_footer(
-        text=f"共抽取 {len(items)} 個選項｜八級運勢各有 12.5% 機率"
+        text=f"共抽取 {len(items)} 個選項｜特殊運勢各 1%｜普通運勢各 12.125%"
     )
 
     await interaction.response.send_message(embed=embed)
