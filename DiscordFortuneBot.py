@@ -128,11 +128,20 @@ class TarotNumberSelect(discord.ui.Select):
 
         embed.set_footer(text="Fortune Oracle")
 
-        # Replace menu with tarot result
+        # 建立可複製的純文字結果
+        copy_text = "\n".join(
+            f"{card['name']}{card['position']}"
+            for card in results
+        )
+
+        # 將抽牌選單替換成結果及複製按鈕
         await interaction.response.edit_message(
             content=None,
             embed=embed,
-            view=None
+            view=TarotResultView(
+                interaction.user.id,
+                copy_text
+            )
         )
 
 
@@ -158,6 +167,47 @@ class TarotNumberView(discord.ui.View):
 
         return True
 
+
+    # Tarot result view with copy button
+
+class TarotResultView(discord.ui.View):
+
+    def __init__(self, user_id, copy_text):
+        super().__init__(timeout=300)
+        self.user_id = user_id
+        self.copy_text = copy_text
+
+    @discord.ui.button(
+        label="取得可複製結果",
+        style=discord.ButtonStyle.secondary,
+        emoji="📋"
+    )
+    async def copy_result(
+        self,
+        interaction: discord.Interaction,
+        button: discord.ui.Button
+    ):
+
+        await interaction.response.send_message(
+            content=self.copy_text,
+            ephemeral=True
+        )
+
+    async def interaction_check(
+        self,
+        interaction: discord.Interaction
+    ):
+
+        if interaction.user.id != self.user_id:
+
+            await interaction.response.send_message(
+                "這不是你的占卜結果。",
+                ephemeral=True
+            )
+
+            return False
+
+        return True
 
 # Tarot slash command
 
@@ -321,7 +371,7 @@ async def pick_option(
     
 @bot.tree.command(
     name="luckdraw",
-    description="為每個選項隨機抽取一種八級吉凶運勢"
+    description="為每個選項隨機抽取一種九級吉凶運勢"
 )
 async def luck_draw(
     interaction: discord.Interaction,
@@ -352,7 +402,7 @@ async def luck_draw(
         )
         return
 
-    # 八級普通運勢
+    # 九級普通運勢
     fortune_levels = [
         "大吉",
         "中吉",
@@ -361,7 +411,8 @@ async def luck_draw(
         "末吉",
         "平",
         "小凶",
-        "大凶"
+        "大凶",
+        "超兇"
     ]
 
     # 三種特殊運勢
@@ -373,10 +424,10 @@ async def luck_draw(
 
     # 建立加權抽籤池
     # 特殊結果各 1%
-    # 普通結果各 12.125%
+    # 普通結果各 97/9 %
     weighted_levels = (
-        [(level, 1) for level in special_levels]
-        + [(level, 12.125) for level in fortune_levels]
+        [(level, 9) for level in special_levels]
+        + [(level, 97) for level in fortune_levels]
     )
 
     # 為每個選項獨立抽取結果
@@ -406,7 +457,7 @@ async def luck_draw(
     )
 
     embed.set_footer(
-        text=f"共抽取 {len(items)} 個選項｜特殊運勢各 1%｜普通運勢各 12.125%"
+        text=f"共抽取 {len(items)} 個選項｜特殊運勢各 1%｜普通運勢各約 10.7778%"
     )
 
     await interaction.response.send_message(embed=embed)
