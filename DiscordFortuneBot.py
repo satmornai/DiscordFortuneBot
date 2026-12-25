@@ -265,6 +265,83 @@ async def fortune(interaction: discord.Interaction):
     )
 
     
+
+# Single jiao command
+@bot.tree.command(
+    name="擲筊",
+    description="隨機擲筊一次"
+)
+async def jiao(interaction: discord.Interaction):
+
+    result = draw_jiao()
+
+    embed = discord.Embed(
+        title="擲筊結果",
+        description=f"你擲出了：**{result}**",
+        color=discord.Color.gold()
+    )
+
+    embed.set_footer(
+        text="Fortune Oracle"
+    )
+
+    await interaction.response.send_message(
+        embed=embed
+    )
+
+    
+# Three consecutive jiao command
+@bot.tree.command(
+    name="擲筊三次",
+    description="連續擲筊三次並統計結果"
+)
+async def jiao_three(interaction: discord.Interaction):
+
+    # Draw three times independently
+    results = [
+        draw_jiao(),
+        draw_jiao(),
+        draw_jiao()
+    ]
+
+    # Count each result
+    counts = {
+        "聖筊": results.count("聖筊"),
+        "笑筊": results.count("笑筊"),
+        "陰筊": results.count("陰筊"),
+        "立筊": results.count("立筊")
+    }
+
+    # Format three results
+    result_text = "\n".join(
+        f"第{i + 1}次：**{result}**"
+        for i, result in enumerate(results)
+    )
+
+    # Format statistics
+    count_text = "\n".join(
+        f"{name}：{count} 次"
+        for name, count in counts.items()
+    )
+
+    embed = discord.Embed(
+        title="連續擲筊三次",
+        description=(
+            f"{result_text}\n\n"
+            f"**結果統計**\n{count_text}"
+        ),
+        color=discord.Color.gold()
+    )
+
+    embed.set_footer(
+        text="Fortune Oracle"
+    )
+
+    await interaction.response.send_message(
+        embed=embed
+    )
+
+    
 @bot.tree.command(
     name="shuffle",
     description="將你提供的選項隨機排列"
@@ -461,6 +538,35 @@ async def luck_draw(
     )
 
     await interaction.response.send_message(embed=embed)
+
+
+
+import random
+
+
+def draw_jiao():
+    """隨機擲筊，回傳一種結果。"""
+
+    results = [
+        "聖筊",
+        "笑筊",
+        "陰筊",
+        "立筊"
+    ]
+
+    weights = [
+        499750,
+        249625,
+        249625,
+        1000
+    ]
+
+    return random.choices(
+        results,
+        weights=weights,
+        k=1
+    )[0]
+
 
 
 # Read Discord token
